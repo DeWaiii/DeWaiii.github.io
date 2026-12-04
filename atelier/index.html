@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier — répondre sur des documents, avec la preuve</title>
+<meta name="description" content="Moteur documentaire qui répond aux questions sur un dossier de documents, cite la source exacte, et refuse de répondre quand l'information n'y est pas.">
+<style>
+  :root{
+    --fond:#0b0f1a; --carte:#121829; --bord:#232c42; --encre:#e8ecf6;
+    --gris:#98a3bb; --accent:#7aa2ff; --vert:#57d9a3; --ambre:#f2c14e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--fond); color:var(--encre);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:860px;margin:0 auto;padding:56px 22px 90px}
+  header{display:flex;align-items:center;gap:10px;margin-bottom:56px}
+  .marque{font-weight:650;letter-spacing:.02em}
+  .point{width:9px;height:9px;border-radius:50%;background:var(--vert);box-shadow:0 0 12px var(--vert)}
+  h1{font-size:clamp(28px,4.4vw,44px);line-height:1.15;margin:0 0 18px;font-weight:680;letter-spacing:-.02em}
+  .chapeau{font-size:clamp(16px,2vw,19px);color:var(--gris);max-width:62ch;margin:0 0 34px}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);margin:64px 0 18px;font-weight:650}
+  h3{font-size:17px;margin:26px 0 8px;font-weight:640}
+  p{margin:0 0 14px;max-width:70ch}
+  .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:8px 0 0}
+  .chiffre{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:18px 18px 16px}
+  .chiffre b{display:block;font-size:26px;font-weight:680;letter-spacing:-.02em}
+  .chiffre span{font-size:13px;color:var(--gris)}
+  .etapes{counter-reset:e;list-style:none;padding:0;margin:0}
+  .etapes li{counter-increment:e;position:relative;padding:0 0 22px 46px;border-left:1px solid var(--bord);margin-left:14px}
+  .etapes li:last-child{border-left:0;padding-bottom:0}
+  .etapes li::before{
+    content:counter(e);position:absolute;left:-15px;top:-2px;width:29px;height:29px;border-radius:50%;
+    background:var(--carte);border:1px solid var(--bord);display:grid;place-items:center;
+    font-size:13px;font-weight:650;color:var(--accent)
+  }
+  .etapes strong{display:block;margin-bottom:4px}
+  .etapes span{color:var(--gris)}
+  .exemple{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:18px 20px;margin:0 0 14px}
+  .exemple .q{font-weight:620;margin:0 0 10px}
+  .exemple .r{margin:0 0 10px}
+  .exemple .src{display:inline-block;font-size:12px;color:var(--accent);background:rgba(122,162,255,.1);
+    border:1px solid rgba(122,162,255,.25);border-radius:999px;padding:2px 9px;margin:0 6px 6px 0}
+  .refus{color:var(--ambre)}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 0}
+  th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--bord);vertical-align:top}
+  th{color:var(--gris);font-weight:560;font-size:13px}
+  td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+  ul.propre{padding-left:20px;margin:0 0 14px}
+  ul.propre li{margin-bottom:8px}
+  .limites{background:rgba(242,193,78,.06);border:1px solid rgba(242,193,78,.28);border-radius:14px;padding:18px 20px}
+  .limites h3{margin-top:0;color:var(--ambre)}
+  .appel{background:linear-gradient(180deg,rgba(122,162,255,.1),rgba(122,162,255,.03));
+    border:1px solid rgba(122,162,255,.3);border-radius:18px;padding:26px;margin-top:52px}
+  .appel h2{margin:0 0 10px;color:var(--encre);text-transform:none;letter-spacing:0;font-size:21px}
+  a{color:var(--accent)}
+  .discret{color:var(--gris);font-size:13.5px}
+  footer{margin-top:70px;padding-top:22px;border-top:1px solid var(--bord);color:var(--gris);font-size:13px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <span class="point"></span>
+    <span class="marque">Atelier</span>
+  </header>
+
+  <h1>Répondre sur des documents,<br>avec la preuve.</h1>
+  <p class="chapeau">
+    Posez une question sur un dossier d'entreprise — factures, contrats, bulletins, scans.
+    Atelier retrouve le passage, répond, et cite le document exact.
+    Si l'information n'y est pas, <strong>il refuse de répondre</strong> au lieu d'inventer.
+  </p>
+
+  <div class="chiffres">
+    <div class="chiffre"><b>13 / 15</b><span>réponses justes, mesurées sur 52 documents réels</span></div>
+    <div class="chiffre"><b>3 / 3</b><span>refus corrects sur les questions sans réponse</span></div>
+    <div class="chiffre"><b>0,003 $</b><span>par question (modèle économique)</span></div>
+    <div class="chiffre"><b>0,02 s</b><span>pour relancer sur un dossier déjà indexé</span></div>
+  </div>
+
+  <h2>Le problème</h2>
+  <p>
+    Dans une entreprise, l'information utile est enfouie dans des milliers de fichiers :
+    PDF scannés, tableurs, e-mails, contrats. La chercher à la main prend des heures.
+  </p>
+  <p>
+    Un chatbot généraliste, lui, <em>répond toujours</em> — y compris quand il ne sait pas.
+    Pour de la comptabilité ou du juridique, une réponse plausible et fausse coûte plus cher
+    que pas de réponse du tout.
+  </p>
+
+  <h2>Comment ça marche</h2>
+  <ol class="etapes">
+    <li><strong>Il lit tout le dossier</strong>
+      <span>PDF, Word, Excel, PowerPoint, e-mails, CSV, et les scans par reconnaissance de caractères.</span></li>
+    <li><strong>Il cherche de deux façons</strong>
+      <span>Par les mots (précision des numéros et des montants) et par le sens (questions formulées autrement).</span></li>
+    <li><strong>Il répond en citant</strong>
+      <span>Chaque affirmation renvoie au document et au passage exact qui la justifie.</span></li>
+    <li><strong>Il refuse quand il ne sait pas</strong>
+      <span>Aucun passage convaincant, aucune réponse. Le refus est explicite, jamais silencieux.</span></li>
+    <li><strong>Il contrôle ses propres chiffres</strong>
+      <span>Tout montant annoncé doit se trouver dans le passage cité. Sinon la réponse est marquée « non vérifiée ».</span></li>
+  </ol>
+
+  <h2>Ce que ça donne</h2>
+  <p class="discret">Dossier de démonstration : une entreprise fictive, 15 documents, 6 formats.</p>
+
+  <div class="exemple">
+    <p class="q">« Combien avons-nous payé au total à Cedeo Distribution ? »</p>
+    <p class="r">Total TTC sur 3 factures : <strong>11 404,80 €</strong>.</p>
+    <span class="src">FA-2026-041</span><span class="src">FA-2026-058</span><span class="src">FA-2026-081</span>
+    <p class="discret" style="margin:10px 0 0">Montant calculé sur l'index des factures, pas recopié d'un document.</p>
+  </div>
+
+  <div class="exemple">
+    <p class="q">« Quel est le montant du contrat Alpine Toiture ? »</p>
+    <p class="r">Le montant global HT est de <strong>28 500,00 €</strong>.</p>
+    <span class="src">Contrat Alpine Toiture — tableau Word</span>
+    <p class="discret" style="margin:10px 0 0">La valeur se trouvait dans un tableau, pas dans un paragraphe.</p>
+  </div>
+
+  <div class="exemple">
+    <p class="q">« Quel est le chiffre d'affaires 2025 de l'entreprise ? »</p>
+    <p class="r refus">Je ne trouve pas l'information dans les documents fournis.</p>
+    <p class="discret" style="margin:10px 0 0">Le chiffre n'existe dans aucun document : le programme le dit, au lieu de l'estimer.</p>
+  </div>
+
+  <h2>Ce qui est mesuré, et comment</h2>
+  <table>
+    <tr><th>Ce qui est vérifié</th><th>Résultat</th><th>Méthode</th></tr>
+    <tr><td>Réponses justes sur un dossier réel</td><td class="n">13 / 15</td><td>15 questions dont la réponse était vérifiée à la main dans les documents</td></tr>
+    <tr><td>Refus quand la réponse est absente</td><td class="n">3 / 3</td><td>questions dont le sujet n'existe pas dans le dossier</td></tr>
+    <tr><td>Fichiers effectivement lus</td><td class="n">51 / 52</td><td>dossier réel : PDF, scans, photos ; le seul écarté n'a pas de texte</td></tr>
+    <tr><td>Extraction de factures</td><td class="n">2 / 2</td><td>HT, TVA, TTC justes, contrôle arithmétique passé</td></tr>
+    <tr><td>Relance sur dossier déjà lu</td><td class="n">0,02 s</td><td>index persistant ; 52 fichiers réutilisés, aucun relu</td></tr>
+    <tr><td>Coût par question</td><td class="n">0,003 $</td><td>modèle économique, mesuré sur chaque appel</td></tr>
+    <tr><td>Revue assistée d'un dossier</td><td class="n">0,005 $</td><td>45 documents : 2 par les règles, 9 examinés par le modèle, le reste trié</td></tr>
+  </table>
+
+  <h2>La chaîne de confiance</h2>
+  <p>
+    Quand une règle ne sait pas extraire une valeur, un modèle propose — mais il doit
+    <strong>citer le texte exact</strong>. Le programme vérifie que cette citation existe
+    vraiment dans le document et que les montants s'additionnent. Une proposition inventée
+    est écartée automatiquement. Ce qui reste arrive marqué
+    <strong>« à confirmer par un humain »</strong>, avec les boutons confirmer / corriger / rejeter.
+  </p>
+  <p class="discret">
+    Exemple réel : sur une facture d'électricité mal structurée, le programme a signalé
+    « le total hors TVA affiché est identique au total TTC, ce qui est incohérent ; le HT
+    réel devrait être 407,34 € » — puis a attendu la décision humaine.
+  </p>
+
+  <h2>Ce que ça ne fait pas</h2>
+  <div class="limites">
+    <h3>Les limites, écrites noir sur blanc</h3>
+    <ul class="propre">
+      <li><strong>Pas encore de droits par utilisateur.</strong> Le filtrage par service (un commercial ne voit pas les fiches de paie) est conçu mais pas livré.</li>
+      <li><strong>Pas d'installation serveur automatisée.</strong> Le service tourne en conteneur, l'installation chez un client reste à faire.</li>
+      <li><strong>Pas de cloud, pas de Kubernetes.</strong> Ce n'est pas le sujet de ce prototype.</li>
+      <li><strong>Les scans dépendent de l'OCR.</strong> Avec le moteur de secours, la qualité du texte baisse et la recherche avec.</li>
+      <li><strong>Un dossier de 15 questions ne fait pas une preuve statistique.</strong> Les chiffres ci-dessus sont un ordre de grandeur, pas une garantie.</li>
+    </ul>
+  </div>
+
+  <h2>Pour qui</h2>
+  <h3>Une entreprise</h3>
+  <p>
+    Vous avez des milliers de factures, de contrats et de scans, et personne pour les
+    fouiller. Le moteur s'installe sur votre serveur : les documents ne sortent pas de
+    chez vous, et chaque réponse est traçable jusqu'au passage qui la justifie.
+  </p>
+  <h3>Un recruteur</h3>
+  <p>
+    Le code est privé — il contient des éléments de méthode que je ne souhaite pas
+    publier. Il se montre en entretien : architecture, mesures, décisions techniques, et
+    les erreurs corrigées (une réponse « vérifiée » qui annonçait un montant venu d'un
+    autre document, par exemple).
+  </p>
+
+  <div class="appel">
+    <h2>Voir la démonstration</h2>
+    <p>
+      Une démonstration en ligne est en préparation : un dossier d'entreprise fictif,
+      trois questions à essayer, et les refus compris comme une qualité.
+    </p>
+    <p class="discret" style="margin:0">
+      Contacter Matteo Koubi — <span id="contact">adresse à renseigner</span>
+    </p>
+  </div>
+
+  <footer>
+    Atelier — prototype fonctionnel, décembre 2026. Aucun traceur, aucun cookie, aucune
+    donnée collectée sur cette page.
+  </footer>
+
+</div>
+</body>
+</html>
