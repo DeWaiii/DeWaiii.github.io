@@ -120,7 +120,7 @@
 
     <div class="sous-champ">
       <span>Entrée pour envoyer · <kbd>Échap</kbd> pour effacer</span>
-      <span id="compteur"></span>
+      <span id="compteur" aria-live="polite"></span>
     </div>
 
     <div class="resultat" id="resultat"></div>
@@ -209,8 +209,9 @@
   function poserEtat(classe, texte) {
     point.className = 'point ' + classe;
     etatTexte.textContent = texte;
-    // Rien à afficher ici : le compteur du haut suffit. Le champ reste vide pour laisser
-    // sa place au décompte éventuel des fichiers écartés.
+    // À droite du champ : quel modèle répond. C'est l'information qu'un curieux cherche.
+
+    
   }
 
   async function sante() {
@@ -234,6 +235,7 @@
         return;
       }
       poserEtat('ok', (d.documents || 0) + ' documents lus');
+      compteur.textContent = d.fournisseur ? 'modèle ' + d.fournisseur : '';
       const ocr = d.ocr && d.ocr.mode === 'tesseract' ? 'OCR Tesseract'
                 : d.ocr && d.ocr.mode === 'python' ? 'OCR de secours'
                 : 'OCR absent';
@@ -285,7 +287,7 @@
       for (const s of options.sources) {
         const span = document.createElement('span');
         span.className = 'src';
-        const propre = String(s).replace(/#\d+$/, '').replace(/\s*-\s*/, ' · ').trim();
+        const propre = String(s).replace(/#\d+$/, '').replace(/\s+-\s+/, ' · ').trim();
         span.textContent = propre.charAt(0).toUpperCase() + propre.slice(1);
         zone.appendChild(span);
       }
