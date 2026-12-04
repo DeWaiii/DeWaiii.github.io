@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Atelier — poser une question</title>
+<style>
+  :root{
+    --fond:#0a0d14; --carte:#101521; --carte-2:#141a28; --trait:#222a3d;
+    --encre:#e9edf6; --doux:#9aa5bd; --faible:#6b7690;
+    --accent:#7aa2ff; --ok:#4ade9c; --alerte:#f2c14e; --rouge:#f87171;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:radial-gradient(60% 40% at 50% -8%, #16203a 0%, var(--fond) 62%);
+    color:var(--encre);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;display:flex;flex-direction:column;
+  }
+  .bandeau{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:14px 22px;border-bottom:1px solid var(--trait);background:rgba(10,13,20,.7);
+    position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)
+  }
+  .marque{display:flex;align-items:center;gap:10px;font-weight:640;letter-spacing:.01em}
+  .logo{width:22px;height:22px;border-radius:7px;background:linear-gradient(140deg,var(--accent),#a78bfa)}
+  .etat{
+    display:flex;align-items:center;gap:9px;font-size:13px;color:var(--doux);
+    border:1px solid var(--trait);border-radius:999px;padding:5px 12px;background:var(--carte)
+  }
+  .point{width:8px;height:8px;border-radius:50%;background:var(--faible)}
+  .point.ok{background:var(--ok);box-shadow:0 0 10px rgba(74,222,156,.7)}
+  .point.attente{background:var(--alerte);animation:pouls 1.4s ease-in-out infinite}
+  .point.erreur{background:var(--rouge)}
+  @keyframes pouls{0%,100%{opacity:1}50%{opacity:.35}}
+
+  main{flex:1;width:100%;max-width:780px;margin:0 auto;padding:48px 20px 24px}
+  h1{font-size:clamp(26px,3.6vw,36px);letter-spacing:-.025em;margin:0 0 10px;text-align:center}
+  .sous{color:var(--doux);text-align:center;margin:0 auto 30px;font-size:15px;max-width:54ch;line-height:1.6}
+
+  form{display:flex;gap:10px;background:var(--carte);border:1px solid var(--trait);
+    border-radius:16px;padding:8px;transition:border-color .18s,box-shadow .18s}
+  form:focus-within{border-color:rgba(122,162,255,.6);box-shadow:0 0 0 4px rgba(122,162,255,.09)}
+  input[type=text]{flex:1;background:transparent;border:0;outline:0;color:var(--encre);
+    font-size:16px;padding:14px 12px;font-family:inherit}
+  input::placeholder{color:var(--faible)}
+  button.envoyer{border:0;border-radius:11px;padding:0 22px;font-size:15px;font-weight:640;
+    cursor:pointer;font-family:inherit;background:linear-gradient(120deg,var(--accent),#a78bfa);
+    color:#08101a;transition:opacity .18s,transform .08s}
+  button.envoyer:hover{opacity:.93}
+  button.envoyer:active{transform:translateY(1px)}
+  button.envoyer[disabled]{opacity:.45;cursor:progress}
+  .sous-champ{display:flex;justify-content:space-between;gap:12px;margin:12px 2px 0;
+    font-size:12.5px;color:var(--faible);flex-wrap:wrap}
+  kbd{border:1px solid var(--trait);border-bottom-width:2px;border-radius:5px;padding:1px 5px;
+    font-family:ui-monospace,monospace;font-size:11px;color:var(--doux);background:var(--carte)}
+
+  .resultat{margin-top:28px;display:flex;flex-direction:column;gap:16px}
+  .carte{background:var(--carte);border:1px solid var(--trait);border-radius:16px;
+    padding:20px 22px;animation:monte .22s ease-out}
+  @keyframes monte{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .carte .haut{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+  .carte .question{font-size:13.5px;color:var(--doux);margin:0;line-height:1.5}
+  .badge{font-size:11px;font-weight:640;border-radius:999px;padding:3px 10px;white-space:nowrap;
+    border:1px solid transparent;letter-spacing:.02em}
+  .badge.ok{color:var(--ok);background:rgba(74,222,156,.1);border-color:rgba(74,222,156,.3)}
+  .badge.refus{color:var(--alerte);background:rgba(242,193,78,.1);border-color:rgba(242,193,78,.32)}
+  .badge.douteux{color:var(--rouge);background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.3)}
+  .carte .reponse{font-size:16px;line-height:1.62;margin:0;white-space:pre-wrap}
+  .sources{margin-top:16px;padding-top:14px;border-top:1px dashed var(--trait)}
+  .sources .titre{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faible);margin-bottom:8px}
+  .src{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;
+    color:var(--accent);background:rgba(122,162,255,.08);border:1px solid rgba(122,162,255,.25);
+    border-radius:6px;padding:2px 8px;margin:0 6px 6px 0}
+  .meta{margin-top:14px;font-size:12px;color:var(--faible);display:flex;gap:14px;flex-wrap:wrap}
+  .explication{margin:10px 0 0;font-size:13px;color:var(--doux)}
+
+  .carte.refus{border-color:rgba(242,193,78,.35);background:rgba(242,193,78,.05)}
+  .carte.erreur{border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.06)}
+
+  .attente{display:flex;align-items:center;gap:12px;color:var(--doux);font-size:14px;
+    background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:16px 18px}
+  .roue{width:16px;height:16px;border:2px solid var(--trait);border-top-color:var(--accent);
+    border-radius:50%;animation:tourne .8s linear infinite;flex:0 0 auto}
+  @keyframes tourne{to{transform:rotate(360deg)}}
+  .barre{height:3px;background:var(--trait);border-radius:2px;overflow:hidden;margin-top:10px}
+  .barre i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#a78bfa);
+    width:0;transition:width .4s ease}
+
+  details{margin-top:30px;border:1px solid var(--trait);border-radius:14px;background:var(--carte);padding:0 18px}
+  details summary{cursor:pointer;padding:15px 0;font-size:14px;color:var(--doux);list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"＋ ";color:var(--accent)}
+  details[open] summary::before{content:"− "}
+  details ol{margin:0 0 16px;padding-left:20px;color:var(--doux);font-size:13.5px;line-height:1.7}
+  details ol strong{color:var(--encre);font-weight:620}
+
+  .pied{padding:22px;border-top:1px solid var(--trait);font-size:12px;color:var(--faible);text-align:center;line-height:1.8}
+  .pied a{color:#8593b3;text-decoration:none;border-bottom:1px dotted #3a4459}
+  .pied .sep{margin:0 8px;opacity:.45}
+</style>
+</head>
+<body>
+
+  <div class="bandeau">
+    <div class="marque"><span class="logo"></span> Atelier</div>
+    <div class="etat"><span class="point" id="point"></span><span id="etat-texte">connexion…</span></div>
+  </div>
+
+  <main>
+    <h1>Posez votre question.</h1>
+    <p class="sous">Atelier lit vos documents et répond en citant le passage exact.
+      S'il ne trouve pas, il le dit.</p>
+
+    <form id="formulaire">
+      <input type="text" id="question" placeholder="Votre question sur vos documents…"
+             autocomplete="off" spellcheck="false" />
+      <button class="envoyer" type="submit" id="envoyer">Demander</button>
+    </form>
+
+    <div class="sous-champ">
+      <span>Entrée pour envoyer · <kbd>Échap</kbd> pour effacer</span>
+      <span id="compteur"></span>
+    </div>
+
+    <div class="resultat" id="resultat"></div>
+
+    <details>
+      <summary>Comment Atelier choisit sa réponse</summary>
+      <ol>
+        <li><strong>Il cherche</strong> par les mots du document et par le sens de la question.</li>
+        <li><strong>Il répond</strong> seulement à partir des passages trouvés, en les citant.</li>
+        <li><strong>Il refuse</strong> quand aucun passage ne justifie une réponse — c'est volontaire.</li>
+        <li><strong>Il contrôle</strong> que tout montant annoncé figure bien dans le passage cité.</li>
+      </ol>
+    </details>
+  </main>
+
+  <div class="pied">
+    <div id="documents">—</div>
+    <div id="lecture"></div>
+    <div><a href="/docs">Accès technique (API)</a><span class="sep">·</span><a href="/health">État du service</a></div>
+  </div>
+
+<script>
+(() => {
+  const APERCU = new URLSearchParams(location.search).has('apercu');
+  const CLE = "demo";
+  const form = document.getElementById('formulaire');
+  const champ = document.getElementById('question');
+  const bouton = document.getElementById('envoyer');
+  const resultat = document.getElementById('resultat');
+  const point = document.getElementById('point');
+  const etatTexte = document.getElementById('etat-texte');
+  const compteur = document.getElementById('compteur');
+
+  const NOMS_FORMATS = {
+    docx:'Word', doc:'Word', xlsx:'Excel', xls:'Excel', pptx:'PowerPoint', ppt:'PowerPoint',
+    jpg:'images', jpeg:'images', png:'images', gif:'images', tif:'images', tiff:'images',
+    bmp:'images', heic:'images', webp:'images', inconnu:'sans extension'
+  };
+
+  /* ---------- aperçu sans serveur : `?apercu=1` ---------- */
+  const APERCU_SANTE = {
+    etat:'ok', documents:15, passages:48, fournisseur:'deepseek',
+    lecture:{fichiers:15, lus:15, ignores:0, par_format:{}, sans_texte:[]},
+    ocr:{mode:'tesseract'}, indexation:{etat:'prêt', faits:15, total:15}
+  };
+  const APERCU_REPONSES = [
+    {mots:['cedeo','total','payer'], answer:"Total TTC sur 3 factures : 11 404,80 €.",
+     citations:['FA-2026-041#0','FA-2026-058#0','FA-2026-081#0'], verified:true, route:'calcul'},
+    {mots:['alpine','contrat'], answer:"Le montant global HT du contrat Alpine Toiture est de 28 500,00 €.",
+     citations:['Contrat Alpine Toiture#0'], verified:true, route:'recherche'},
+    {mots:['tva','facture'], answer:"Le total TTC de la facture FA-2026-063 est de 5 844,00 €.",
+     citations:['FA-2026-063#0'], verified:true, route:'recherche'}
+  ];
+
+  async function appeler(url, options) {
+    if (!APERCU) return fetch(url, options);
+    await new Promise(r => setTimeout(r, 700));
+    if (url === '/health') return {ok:true, json:async () => APERCU_SANTE};
+    const corps = JSON.parse(options.body || '{}');
+    const q = (corps.question || '').toLowerCase();
+    const trouve = APERCU_REPONSES.find(r => r.mots.some(m => q.includes(m)));
+    const donnees = trouve
+      ? {answer:trouve.answer, citations:trouve.citations, verified:trouve.verified,
+         refused:false, route:trouve.route, cost_usd:0.0033, latency_s:2.4}
+      : {answer:"Je ne trouve pas l'information dans les documents fournis.",
+         citations:[], verified:false, refused:true, route:'recherche',
+         cost_usd:0.0029, latency_s:1.9};
+    return {ok:true, json:async () => donnees};
+  }
+
+  /* ---------- état du service ---------- */
+  function ligneLecture(l) {
+    if (!l) return '';
+    const groupes = {};
+    for (const [ext, n] of Object.entries(l.par_format || {})) {
+      const nom = NOMS_FORMATS[ext] || '.' + ext;
+      groupes[nom] = (groupes[nom] || 0) + n;
+    }
+    const sansTexte = (l.sans_texte || []).length;
+    if (sansTexte) groupes['sans texte'] = sansTexte;
+    const detail = Object.entries(groupes).sort((a,b) => b[1]-a[1])
+      .map(([nom,n]) => nom + ' ' + n).join(', ');
+    return l.lus + ' fichiers lus' + (l.ignores ? ' · ' + l.ignores + ' écartés' + (detail ? ' (' + detail + ')' : '') : '');
+  }
+
+  function poserEtat(classe, texte) {
+    point.className = 'point ' + classe;
+    etatTexte.textContent = texte;
+    if (classe === 'ok' && texte.includes('documents')) compteur.textContent = texte;
+  }
+
+  async function sante() {
+    try {
+      const r = await appeler('/health');
+      const d = await r.json();
+      if (d.indexation && d.indexation.etat === 'en cours') {
+        const p = d.indexation;
+        poserEtat('attente', 'lecture ' + p.faits + ' / ' + p.total);
+        document.getElementById('documents').textContent =
+          'Lecture des documents en cours — ' + p.faits + ' sur ' + p.total + '.';
+        document.getElementById('lecture').textContent =
+          'La première lecture est plus longue avec des scans. Les suivantes sont immédiates.';
+        setTimeout(sante, 2500);
+        return;
+      }
+      if (d.etat === 'erreur') {
+        poserEtat('erreur', 'erreur de lecture');
+        document.getElementById('documents').textContent =
+          'Le service n\'a pas pu lire les documents : ' + (d.detail || 'raison inconnue');
+        return;
+      }
+      poserEtat('ok', (d.documents || 0) + ' documents lus');
+      const ocr = d.ocr && d.ocr.mode === 'tesseract' ? 'OCR Tesseract'
+                : d.ocr && d.ocr.mode === 'python' ? 'OCR de secours'
+                : 'OCR absent';
+      document.getElementById('documents').textContent = d.passages > 0
+        ? d.documents + ' documents · ' + d.passages + ' passages · ' + ocr
+        : 'Aucun document lisible — déposez vos fichiers dans le dossier « documents ».';
+      document.getElementById('lecture').textContent = ligneLecture(d.lecture);
+    } catch (e) {
+      poserEtat('erreur', 'service injoignable');
+      document.getElementById('documents').textContent =
+        'Le service ne répond pas. La fenêtre noire est-elle toujours ouverte ?';
+      setTimeout(sante, 5000);
+    }
+  }
+
+  /* ---------- cartes ---------- */
+  function carte(question, contenu, options = {}) {
+    const bloc = document.createElement('div');
+    bloc.className = 'carte' + (options.classe ? ' ' + options.classe : '');
+
+    const haut = document.createElement('div');
+    haut.className = 'haut';
+    const q = document.createElement('p');
+    q.className = 'question';
+    q.textContent = question;
+    haut.appendChild(q);
+    if (options.badge) {
+      const b = document.createElement('span');
+      b.className = 'badge ' + options.badge.classe;
+      b.textContent = options.badge.texte;
+      haut.appendChild(b);
+    }
+    bloc.appendChild(haut);
+
+    const rep = document.createElement('p');
+    rep.className = 'reponse';
+    rep.textContent = String(contenu).replace(/\s*\[[^\[\]]{2,80}#\d+\]/g, '').trim();
+    bloc.appendChild(rep);
+
+    if (options.sources && options.sources.length) {
+      const zone = document.createElement('div');
+      zone.className = 'sources';
+      const titre = document.createElement('div');
+      titre.className = 'titre';
+      titre.textContent = options.sources.length > 1 ? 'Sources' : 'Source';
+      zone.appendChild(titre);
+      for (const s of options.sources) {
+        const span = document.createElement('span');
+        span.className = 'src';
+        const propre = String(s).replace(/#\d+$/, '').replace(/\s*-\s*/, ' · ').trim();
+        span.textContent = propre.charAt(0).toUpperCase() + propre.slice(1);
+        zone.appendChild(span);
+      }
+      bloc.appendChild(zone);
+    }
+
+    if (options.explication) {
+      const e = document.createElement('p');
+      e.className = 'explication';
+      e.textContent = options.explication;
+      bloc.appendChild(e);
+    }
+
+    if (options.meta) {
+      const m = document.createElement('div');
+      m.className = 'meta';
+      m.textContent = options.meta;
+      bloc.appendChild(m);
+    }
+    return bloc;
+  }
+
+  function attente(texte) {
+    const bloc = document.createElement('div');
+    bloc.className = 'attente';
+    bloc.innerHTML = '<span class="roue"></span><span>' + texte + '</span>';
+    return bloc;
+  }
+
+  /* ---------- envoi ---------- */
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const texte = champ.value.trim();
+    if (texte.length < 3) { champ.focus(); return; }
+
+    bouton.disabled = true;
+    resultat.replaceChildren(attente('Recherche dans les documents…'));
+    const debut = performance.now();
+
+    try {
+      const r = await appeler('/ask', {
+        method:'POST',
+        headers:{'content-type':'application/json','x-api-key':CLE},
+        body: JSON.stringify({question: texte, k: 8})
+      });
+      const d = await r.json();
+      resultat.replaceChildren();
+
+      if (!r.ok) {
+        const limite = r.status === 429;
+        resultat.appendChild(carte(texte, d.detail || 'Le service a refusé la demande.', {
+          classe:'erreur',
+          badge:{classe:'douteux', texte: limite ? 'limite atteinte' : 'erreur'},
+          explication: limite
+            ? 'La démonstration est plafonnée pour éviter qu\'une clé API soit épuisée par un visiteur.'
+            : undefined
+        }));
+      } else if (d.refused) {
+        resultat.appendChild(carte(texte, "Je ne trouve pas cette information dans les documents fournis.", {
+          classe:'refus',
+          badge:{classe:'refus', texte:'refus assumé'},
+          explication:'Aucun passage ne justifie une réponse. Reformulez, ou vérifiez que le document est bien dans le dossier.'
+        }));
+      } else {
+        const secondes = ((performance.now() - debut) / 1000).toFixed(1);
+        const voie = d.route === 'calcul' ? 'calcul sur l\'index des factures' : 'passage trouvé dans le texte';
+        resultat.appendChild(carte(texte, d.answer, {
+          sources: d.citations,
+          badge: d.verified
+            ? {classe:'ok', texte:'vérifiée'}
+            : {classe:'douteux', texte:'non vérifiée'},
+          explication: d.verified ? null
+            : 'Le montant ou la citation n\'a pas pu être confirmé dans le document. À vérifier avant usage.',
+          meta: voie + ' · ' + secondes + ' s'
+        }));
+      }
+    } catch (e) {
+      resultat.replaceChildren();
+      resultat.appendChild(carte(texte, "Le service ne répond pas. La fenêtre noire est-elle toujours ouverte ?",
+        {classe:'erreur', badge:{classe:'douteux', texte:'hors ligne'}}));
+    } finally {
+      bouton.disabled = false;
+      champ.focus();
+    }
+  });
+
+  champ.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') { champ.value = ''; }
+  });
+
+  sante();
+})();
+</script>
+</body>
+</html>
