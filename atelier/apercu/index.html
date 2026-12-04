@@ -49,12 +49,13 @@
   .champ{padding-bottom:18px}
   .champ label{display:block;font-size:12px;font-weight:600;color:var(--doux);margin-bottom:8px;
     letter-spacing:.02em}
-  .saisie{display:flex;align-items:center;gap:8px;background:var(--fond);border:1px solid var(--trait-fort);
-    border-radius:var(--rayon);padding:0 6px 0 12px;min-height:46px;transition:border-color .15s}
+  .saisie{display:flex;align-items:flex-end;gap:8px;background:var(--fond);border:1px solid var(--trait-fort);
+    border-radius:var(--rayon);padding:6px 6px 6px 12px;min-height:46px;transition:border-color .15s}
   .saisie:focus-within{border-color:var(--accent);outline:2px solid var(--accent-fond);outline-offset:1px}
-  .saisie input{flex:1;min-width:0;background:transparent;border:0;outline:0;font-size:15px;
+  .saisie textarea{flex:1;min-width:0;background:transparent;border:0;outline:0;font-size:15px;
     padding:12px 0}
-  .saisie input::placeholder{color:var(--faible)}
+  .saisie textarea{resize:none;line-height:1.45;padding:8px 4px;max-height:120px;font-family:inherit;color:var(--encre)}
+  .saisie textarea::placeholder{color:var(--faible)}
   .envoi{border:1px solid var(--accent-trait);background:var(--accent-fond);color:var(--accent);
     border-radius:8px;min-height:34px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer}
   .envoi:hover{background:rgba(134,163,204,.2)}
@@ -136,6 +137,7 @@
   .encart .aide-texte{font-size:14px;color:var(--doux);line-height:1.6;margin:8px 0 0}
   .encart.refus{border-color:var(--ambre-trait);background:var(--ambre-fond)}
   .encart.erreur{border-color:var(--rouge-trait);background:var(--rouge-fond)}
+  .encart.attente{border-color:var(--trait);background:var(--s1)}
   .encart .code{font-family:var(--mono);font-size:12px;color:var(--rouge);margin:0 0 6px;letter-spacing:.04em}
 
   .attente{display:flex;align-items:center;gap:12px;color:var(--doux);font-size:14px}
@@ -188,7 +190,8 @@
     <form class="champ" id="formulaire" autocomplete="off">
       <label for="question">Question sur vos documents</label>
       <div class="saisie">
-        <input type="text" id="question" placeholder="Votre question" spellcheck="false" enterkeyhint="send" />
+        <textarea id="question" rows="2" placeholder="Votre question" spellcheck="false"
+                  enterkeyhint="send" aria-label="Votre question sur les documents"></textarea>
         <button class="envoi" type="submit" id="envoyer">Demander</button>
       </div>
       <p class="raccourcis"><span><kbd>Entrée</kbd> envoyer</span><span><kbd>Échap</kbd> effacer</span><span><kbd id="touche-k">Ctrl K</kbd> champ</span></p>
@@ -480,11 +483,20 @@
     const [titre, aide] = textes[statut] || ['erreur ' + statut, null];
     const v = el('div', 'carte');
     v.append(entete(question));
-    const e = el('div', 'encart erreur');
-    e.append(el('p', 'code', statut ? 'HTTP ' + statut : 'RÉSEAU'));
+    // La lecture en cours n'est pas une panne : elle s'affiche en attente, avec sa
+    // progression, jamais comme une erreur rouge avec un code HTTP.
+    const attente = statut === 503;
+    const e = el('div', 'encart ' + (attente ? 'attente' : 'refus'));
     e.append(el('p', 'titre', titre.charAt(0).toUpperCase() + titre.slice(1) + '.'));
     const sec = aide || (detail && detail.toLowerCase() !== titre.toLowerCase() ? detail : '');
     if (sec) e.append(el('p', 'aide-texte', sec));
+    if (attente) {
+      const barre = el('div', 'progres');
+      const part = el('i', '');
+      part.style.width = '40%';
+      barre.append(part);
+      e.append(barre);
+    }
     v.append(e);
     insp.replaceChildren(v);
   }
@@ -548,7 +560,11 @@
     if (texte.length < 3) { champ.focus(); return; }
     poser(texte);
   });
-  champ.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') champ.value = ''; });
+  champ.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') { champ.value = ''; return; }
+    // Entrée envoie, Maj+Entrée écrit à la ligne : une question longue reste lisible.
+    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); form.requestSubmit(); }
+  });
   const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   $('touche-k').textContent = mac ? '⌘ K' : 'Ctrl K';
   document.addEventListener('keydown', (ev) => {
