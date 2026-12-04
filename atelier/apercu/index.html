@@ -54,7 +54,7 @@
   .saisie:focus-within{border-color:var(--accent);outline:2px solid var(--accent-fond);outline-offset:1px}
   .saisie textarea{flex:1;min-width:0;background:transparent;border:0;outline:0;font-size:15px;
     padding:12px 0}
-  .saisie textarea{resize:none;line-height:1.45;padding:8px 4px;min-height:56px;
+  .saisie textarea{resize:none;line-height:1.45;padding:8px 4px;min-height:78px;
     max-height:150px;font-family:inherit;color:var(--encre);overflow-y:auto}
   .saisie textarea::placeholder{color:var(--faible)}
   .envoi{border:1px solid var(--accent-trait);background:var(--accent-fond);color:var(--accent);
@@ -191,7 +191,7 @@
     <form class="champ" id="formulaire" autocomplete="off">
       <label for="question">Question sur vos documents</label>
       <div class="saisie">
-        <textarea id="question" rows="2" placeholder="Votre question" spellcheck="false"
+        <textarea id="question" rows="3" placeholder="Votre question" spellcheck="false"
                   enterkeyhint="send" aria-label="Votre question sur les documents"></textarea>
         <button class="envoi" type="submit" id="envoyer">Demander</button>
       </div>
@@ -567,6 +567,7 @@
     champ.style.height = Math.min(champ.scrollHeight, 150) + 'px';
   }
   champ.addEventListener('input', ajusterHauteur);
+  ajusterHauteur();
 
   champ.addEventListener('keydown', (ev) => {
     if (ev.key === 'Escape') { champ.value = ''; ajusterHauteur(); return; }
